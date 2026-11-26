@@ -1,0 +1,102 @@
+*.class
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# Package Files #
+*.jar
+*.war
+*.ear
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+*.ini
+node_modules
+
+#Folder
+project_env/downloadImage
+project_env/downloadImageFromSDAPI
+project_env/uploadedImage
+project_env/uploadedRecording
+project_env/audio_cache
+project_env/ImageWithText
+
+# Ignore Python virtual environment libraries
+project_env/Lib/
+
+# Ignore Python virtual environment executables
+project_env/Scripts/
+
+# Ignore virtual environment files
+project_env/include/
+project_env/share/man/
+
+# Ignore compiled Python files
+project_env/__pycache__/
+
+# Ignore SSL certificate (self-signed or test cert)
+project_env/SSLcert.crt
+project_env/ssl
+project_env/server.key
+project_env/server.cert
+my_vue_app/ssl
+
+# Ignore external SDK
+my_vue_app/SpeechSDK-JavaScript-1.36.0/
+
+
+# Ignore logs, results, or temporary files
+project_env/stylized_image.jpg
+project_env/text_OpenAIFunctionResults.txt
+project_env/text_azureComputerVision.txt
+project_env/text_checkRelevanceText.txt
+project_env/text_path.txt
+project_env/webHtmlEnglishVer.txt
+.codegpt
+# Secrets and local configuration (templates are public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cert
+*.p12
+*.pfx
+ssl/
+.private/
+.DS_Store
+
+# Runtime data, personal uploads, generated responses and images
+*.log
+*.log.*
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+project_env/etc/
+project_env/share/
+project_env/pyvenv.cfg
+project_env/*.png
+project_env/*.jpg
+project_env/*.pdf
+project_env/SD_output.txt
+project_env/text*.txt
+project_env/urls_file.txt
+project_env/downloads/
+project_env/uploadedRecording/
+project_env/uploadedImage/
+project_env/audio_cache/
+project_env/downloadImage/
+project_env/downloadImageFromSDAPI/
+project_env/ImageWithText/
+my_vue_app/dist/
+
+# Original archives and captured service responses; kept locally only
+代码存档
+帮助.txt
+sample.json
+sampleForArticle.py
+text_azureComputerVision.txt
+.gitmodules

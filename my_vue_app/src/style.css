@@ -1,0 +1,368 @@
+.el-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+.el-header {
+    background-color: #f8f9fa;
+    text-align: center;
+    /* border: 1px solid #CCCCCC; */
+}
+
+.el-aside {
+    flex: 0.6;
+    margin: 20px;
+    border-right: 2px solid #CCCCCC;
+    /* border: 2px solid gray; */
+    /* background-color:#99CC99;   */
+}
+
+.el-row {
+  width: 100%;
+  margin: 0;
+}
+
+.footer {
+    background-color: #f8f9fa;
+    padding: 20px;
+    text-align: center;
+}
+
+.title {
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  height: 60px; 
+  background-color: #f8f9fa;
+}
+
+#imageList {
+    list-style-type: none;
+    padding: 0;
+}
+.aside .el-upload {
+    margin-left: 10px;
+}
+.ResultArea {
+    height: 200px;
+}
+
+.audio-item {
+    display: flex;
+    align-items: center; /* 竖向居中对齐 */
+    gap: 10px; /* 子元素之间的间距 */
+    margin: 3px auto;
+}
+
+.chat-main {
+  width: 100%;
+  height: 100%; /* 设置高度为视口高度 */
+}
+
+.steps-style {
+  margin: 20px 0px;
+}
+
+.steps-style .el-step__title{
+  font-size:26px;
+}
+
+.steps-style .el-step__description{
+  font-size:18px;
+}
+
+
+
+.choose-year{
+  display: flex; 
+  align-items: center; 
+  justify-content: center;
+  width: 100%;
+  height: 90%;
+}
+
+
+
+
+.radio-group {
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+}
+
+.radio-option {
+  display: flex; /* 使内部内容居中 */
+  flex-direction: column; /* 子元素垂直排列 */
+  width: 250px; /* 控制方框的宽度 */
+  height: 350px; /* 控制方框的高度 */
+  margin: 50px;
+  background-color: #fff; /* 默认背景颜色 */
+  border: 2px solid #ccc; /* 边框颜色 */
+  border-radius: 10px; /* 边框圆角 */
+  cursor: pointer;
+  transition: background-color 0.3s; /* 背景颜色变化的过渡效果 */
+  box-sizing: border-box; /* 添加这行以确保尺寸计算包括边框和内边距 */
+}
+
+.content-wrapper {
+  display: flex;
+  flex-direction: column; /* 子元素垂直排列 */
+  align-items: center; /* 水平居中对齐子元素 */
+  width: 100%; /* 确保占满父容器的宽度 */
+}
+
+/* 鼠标悬停样式 */
+.radio-option:hover {
+  background-color: #f8f8f8;
+}
+
+.option-image {
+  border-radius: 4px; /* 边框圆角 */
+  width: 170px; /* 控制图片宽度 */
+  height: auto; /* 保持图片的宽高比 */
+  margin: 20px auto; /* 在图片和文字之间添加一些空间 */
+}
+
+
+.option-title{
+   font-size: 25px;
+   margin-bottom: 15px;
+}
+
+
+
+
+
+
+.recording {
+    display: flex;
+    flex-direction: column; /* 垂直堆叠子元素 */
+    align-items: center;    /* 水平居中子元素 */
+    justify-content: center; /* 垂直居中子元素 */
+    height: 100%; /* 设置为期望的高度，可能是 100vh 表示视窗的全高 */
+}
+.recording ul {
+    list-style-type: none; /* 移除默认列表样式 */
+    padding: 0; /* 重置默认内边距 */
+
+    display: flex; /* 启用 flexbox 布局 */
+    flex-direction: column; /* 垂直堆叠子元素 */
+    align-items: center; /* 水平居中子元素 */
+    justify-content: center; /* 垂直居中子元素 */
+    width: 100%;
+}
+
+/* .el-carousel__item--card {
+  width: 70% !important;
+} */
+
+
+.chat-box {
+    /* text-align: right; 这会使得所有内联或者内联块元素靠右对齐 */
+    width: 95%;
+    height: calc(100vh - 200px);
+    border: 1px solid #ddd;
+    /* overflow-y: auto; */
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    max-height: 470px; 
+    overflow-y: auto;  /* 当内容超出高度时显示滚动条 */
+}
+
+.chat-image-box {
+    height: calc(100vh - 200px);
+    width: 95%;
+    border: 1px solid #ddd;
+    /* overflow-y: auto; */
+    padding: 10px;
+    border-radius: 10px;
+    /* margin-bottom: 10px; */
+    margin-left: 30px;
+}
+
+.my-message {
+    display: inline-block; /* 让元素根据内容宽度显示，但保持在新行 */
+    clear: both; /* 防止元素浮动在同一行 */
+    text-align: left; /* 消息文本左对齐 */
+    background-color: #DCF8C6;
+    padding: 5px;
+    border-radius: 10px;
+    margin-bottom: 5px;
+    word-wrap: break-word; /* 允许内容自动换行 */
+    max-width: 80%; /* 设置最大宽度限制 */
+    float: right; /* 让消息框靠右 */
+    font-size: 20px;
+  }
+  
+
+.system-message {
+  display: inline-block; /* 让元素根据内容宽度显示，但保持在新行 */
+  clear: both; /* 防止元素浮动在同一行 */
+  text-align: left; /* 消息文本左对齐 */
+  background-color: #c6eef8;
+  padding: 5px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  word-wrap: break-word; /* 允许内容自动换行 */
+  max-width: 80%; /* 设置最大宽度限制 */
+  float: left; /* 让消息框靠右 */
+  font-size: 20px;
+}
+
+
+.message-wrapper {
+  display: flex;
+  flex-direction: column; /* 垂直排列 */
+  align-items: flex-start; /* 默认左对齐 */
+  margin-bottom: 10px;
+}
+
+
+.message-block-left,
+.message-block-right {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start; /* 默认左对齐 */
+  margin-bottom: 10px;
+}
+
+.message-block-right {
+  justify-content: flex-end; /* 用户的消息靠右对齐 */
+}
+
+.message-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* 默认内容靠左 */
+  width: 100%;
+}
+
+.message-block-right .message-bubble {
+  align-items: flex-end; /* 用户消息中的按钮靠右 */
+}
+
+.button-row-wrapper {
+  margin-top: 4px;
+}
+
+
+
+
+
+
+
+.press-space-button-signal {
+  width: 90%;
+  height: 40px;
+  background-color: #dddddd;
+  border-radius: 10px;
+  text-align: center;
+  padding: 15px 0;
+  margin: 0 20px;
+  font-size: 21px;
+}
+
+.input-style {
+    width:20px;
+}
+
+  
+.image-actions {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    display: flex;
+}
+  
+
+.thumbnail-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  
+  .thumbnail {
+    width: 60px; /* 缩略图大小 */
+    height: 60px;
+    overflow: hidden;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  
+  .thumbnail.active {
+    border: 2px solid #409EFF; /* 当前激活的缩略图样式 */
+  }
+  
+
+  .image-record {
+    /* display: flex; */
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .image-container {
+    display: flex;
+    justify-content: center;
+    width: 100%; /* 确保图片容器占满轮播项目的宽度 */
+    border: 10px solid #ffffff;
+  }
+
+  .centered-image {
+    max-width: 300px;
+    height: auto;
+  }
+
+  .audio-row {
+    width: 100%;
+    display: flex;
+    flex-direction: column; /* 设置为列方向 */
+    align-items: center; /* 确保子元素在列方向上居中 */
+  }
+  
+  .audio-item-1 {
+    margin: 3px auto;
+    text-align: center;
+  }
+
+
+
+
+
+/* 淡入淡出过渡效果 */
+.fade-enter-active, .fade-leave-active {
+  transition:  opacity 0.3s, transform 0.3s; /* 过渡时间，属性为不透明度 */
+}
+.fade-enter, .fade-leave-to {
+  opacity: 0; /* 初始和离开时的不透明度为0，即完全透明 */
+}
+.fade-enter {
+  transform: translateY(-10px); /* 进入时元素向下偏移10像素 */
+}
+.fade-leave-to {
+  transform: translateY(10px); /* 离开时元素向上偏移10像素 */
+}
+
+
+/* 滑动和淡入淡出过渡效果 */
+.slide-fade-enter-active, .slide-fade-leave-active{
+  transition: all 0.3s ease; /* 进入时的过渡效果，时间为0.3秒，使用ease过渡曲线 */
+}
+
+.slide-fade-enter, .slide-fade-leave-to {
+  opacity: 0; /* 进入和离开时的透明度 */
+}
+.slide-fade-enter {
+  transform: translateY(10px); /* 进入时元素向下偏移10像素 */
+}
+.slide-fade-leave-to {
+  transform: translateY(-10px); /* 离开时元素向上偏移10像素 */
+}
+
+
+
+
+
+
