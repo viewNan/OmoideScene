@@ -47,6 +47,7 @@ def add_text_to_image(image_path, text_lines):
 
     # 生成新的文件名并保存
     output_path = os.path.join(os.path.dirname(__file__), 'ImageWithText')
+    os.makedirs(output_path, exist_ok=True)
     base_name = os.path.basename(image_path)
     name, ext = os.path.splitext(base_name)
     new_name = f"{name}_withText{ext}"

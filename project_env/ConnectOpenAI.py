@@ -9,7 +9,6 @@ from config import require_env
 
 chat_history_system = []
 chat_history_user = []
-image_chat_index = []   ## In sentence i, a new image is generated
 image_prompt_history = []
 background_keywords = ""
 check_relevance = []
@@ -114,7 +113,7 @@ def gptGeneratePrompt(text, style):
         color_limitation = "Ensure the image aligns with the specified style, avoiding any conflicting color schemes."
     
     # 最终生成带风格限制的 prompt
-    final_prompt = f"{generated_prompt}. {color_limitation}"
+    final_prompt = f"{color_limitation}\nScene description: {generated_prompt}"
     writeIntoFile(full_prompt, final_prompt, "GeneratePrompt")
 
     
@@ -213,7 +212,6 @@ def checkRelevance(text):
     try:
         if float(relevance_score) <= 70: 
             flag = "Image update needed."
-            image_chat_index.append(len(chat_history_user))  ## 把用户对话条数做标记
         else:
             flag = "Image update not need."
     except ValueError:

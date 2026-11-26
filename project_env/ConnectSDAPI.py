@@ -8,7 +8,7 @@ import time
 import uuid
 import asyncio
 
-image_file_names = []
+from ImageGenerate import image_file_names, register_image
 
 
   # "image_20240904_104327_-8043057579096182087.png",
@@ -17,6 +17,7 @@ image_file_names = []
 
 
 async def connectSD(prompt):
+  chat_start = 0 if not image_file_names else max(0, len(ConnectOpenAI.chat_history_user) - 1)
   try:
   # return "http://127.0.0.1:8080/downloads/image_20240802_150041_-8401261965223452493.png"
     
@@ -100,7 +101,7 @@ async def connectSD(prompt):
           full_path = os.path.join(download_folder, file_name)
           success = download_image_with_retry(image_url, full_path)
           if success:
-            image_file_names.append(file_name)
+            register_image(file_name, chat_start)
             file_names.append(f'https://127.0.0.1:8080/downloads/{file_name}')
             flag = True
         if flag:
@@ -113,7 +114,7 @@ async def connectSD(prompt):
           full_path = os.path.join(download_folder, file_name)
           success = download_image_with_retry(image_url, full_path)
           if success:
-            image_file_names.append(file_name)
+            register_image(file_name, chat_start)
             file_names.append(f'https://127.0.0.1:8080/downloads/{file_name}')
             flag = True
         if flag:

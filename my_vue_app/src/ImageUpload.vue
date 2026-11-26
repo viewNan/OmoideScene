@@ -132,10 +132,10 @@
           </div>
           <el-row :gutter="20" id="conversation">
             <el-col :span="13" >
-              <div style="height:800px;weight:auto" >
+              <div>
                 <h3>写真</h3>
                 <div class="chat-image-box"  v-loading="loading2">
-                  <el-carousel trigger="click" arrow="always" ref="carousel" :loop="false" @change="handleCarouselChange" height="800px">
+                  <el-carousel trigger="click" arrow="always" ref="carousel" :loop="false" @change="handleCarouselChange" height="100%">
                     <el-carousel-item v-for="(url, index) in imageUrls" :key="index" >
                       <div class="image-container">
                         <div class="image-actions">
@@ -146,7 +146,7 @@
                             <img src="/el-icon-download.png" alt="Download" style="width:30px; height:30px"/>
                           </el-button>
                         </div>
-                        <el-image :src="url" style="height: calc(100vh - 220px); max-width: 100%; object-fit: contain;"></el-image>
+                        <el-image :src="url" class="chat-scene-image" fit="contain"></el-image>
 
                       </div>
                     </el-carousel-item>
@@ -548,7 +548,7 @@ export default {
           console.log("生成新图片的prompt：", this.optimized_prompt);
 
           // 用socket生成图片
-          this.socket.emit('generate_image', {prompt: this.optimized_prompt});
+          this.socket.emit('generate_image', {prompt: this.optimized_prompt, chat_start: response.data.chat_start});
           // this.generateImage(this.optimized_prompt);  //调用图片生成
 
           // 添加用户说的话
@@ -1301,8 +1301,9 @@ export default {
     // 图片展示部分
     // 删除图片
     deleteShownImage(index) {
+      const filename = this.imageUrls[index].split('/').pop();
       this.imageUrls.splice(index, 1);
-      this.socket.emit('delete_image', {index: index});
+      this.socket.emit('delete_image', {filename});
 
     },
     // 下载图片
@@ -1525,11 +1526,12 @@ export default {
 
       setTimeout(() => {
         console.log("🟡 setTimeout triggered at:", new Date().toISOString());
-        this.socket.emit('improve_sentences', { text: this.conversationHistory[this.conversationHistory.length - 1]}); // 等前面的功能执行完了以后再执行这一个
+        const userMessage = this.chatMessages.find(msg => msg.id === this.currentRecordingId);
+        if (userMessage) userMessage.text = data.improved_text;
         
 
         if(data.flag == 'Image update needed.' && this.imageSwtich == true){    // 如果后台获取到的flag是需要更新图片
-          this.socket.emit('generate_image', {prompt: data.optimized_prompt}); // 这里用的是后台返回来的重新生成的本次的prompt
+          this.socket.emit('generate_image', {prompt: data.optimized_prompt, chat_start: data.chat_start}); // 这里用的是后台返回来的重新生成的本次的prompt
           console.log("这里要更新图片了！历史对话内容总结：", this.conversationHistory);
         }
         else{
@@ -1544,8 +1546,8 @@ export default {
       if (!data.image || data.image.length === 0) {
         // 当没有图片时，显示提示或占位符
         console.log("没有成功生成图片！");
-      } else if(this.imageSwtich == true){
-        // 正常情况下，设置生成的图片 URL
+      } else {
+        // Keep completed in-flight images in sync with the export registry.
         this.setImageUrls(data.image);
       }
     });

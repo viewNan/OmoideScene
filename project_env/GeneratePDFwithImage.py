@@ -8,6 +8,8 @@ import os
 def generate_PDF_with_image(input_file):
     file_path = os.path.join(os.path.dirname(__file__), 'ImageWithText')
     
+    os.makedirs(file_path, exist_ok=True)
+
     # 获取当前日期时间，格式为YYYYMMDD_HHMM
     current_time = datetime.now().strftime("%Y%m%d_%H%M%S")
     # 将日期时间附加到文件名中

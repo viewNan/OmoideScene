@@ -1,48 +1,121 @@
-# OmoideScene
+# OmoideScene · おもいでシーン
 
-通过图片、文字与语音整理回忆，并生成图像和明信片的实验项目。前端使用 Vue 3，后端使用 Flask，按功能调用 OpenAI、Azure、Replicate 和图像生成服务。
+**English** | [日本語](README.ja.md)
 
-## 私密配置
+![Conversation interface with a riverside scene and fictional Japanese dialogue.](docs/screenshots/03-riverside-conversation.png)
 
-后端统一从 `project_env/.env` 读取配置，与启动时所在目录无关。真实 `.env`、证书、日志、上传照片、录音和生成结果都只保存在本地；公开仓库仅包含 `.env.example`。
+**Master’s research · April 2023 – March 2025**
 
-```sh
-cp project_env/.env.example project_env/.env
-python3 -c 'import secrets; print(secrets.token_urlsafe(48))'
-```
+Inspire: **Can a generated image become the next turn in a reminiscence conversation?**
 
-把生成的随机字符串填入 `FLASK_SECRET_KEY`，再填写所用服务的密钥和地址。`OPENAI_API_KEY` 为主流程必需；其余配置按使用的功能填写。`AZURE_SPEECH_TTS_KEY` 用于语音合成，`AZURE_SPEECH_KEY` 用于语音识别。SSH 配置仅供 `remoteOperation.py` 使用，该脚本要求远程主机已加入本机 `known_hosts`。
+OmoideScene is a reminiscence support prototype developed during my master’s research. It turns details shared in photo-and-voice conversations into generated scenes that can develop over successive turns. The project examines how these images can support conversation with older adults living with late-stage dementia, and how cultural context and visual clarity affect the experience.
 
-不要把密钥写到 Vue 前端或 `VUE_APP_*` 变量中：前端环境变量会被打包并发送到浏览器。
+## 日本語概要
 
-## 本地运行
+- **期間：** 2023年4月–2025年3月（修士研究）。
+- **概要：** 写真と音声対話から場面を生成し、認知症のある高齢の方の回想を支援する修士研究プロジェクト。
+- **担当：** 研究課題の設定・システム設計、Vue／Flaskによる実装、参加者実験・インタビュー、第一著者としての論文執筆。
+- **技術：** Vue 3、Flask、Socket.IO、画像認識・音声処理・生成AI、PDF出力。
+- **成果：** 対話型プロトタイプの開発と、後期認知症高齢者・ケアに携わる方を対象とした研究を UMAP Adjunct ’25 で発表。
 
-这是原型代码的公开清理版。后端原有依赖尚无完整锁定文件，需要在独立 Python 虚拟环境中准备 Flask、Flask-CORS、Flask-SocketIO、OpenAI、python-dotenv、Azure SDK、Replicate、Gradio Client、Celery、gevent、requests、Pillow、reportlab、pydub 等对应依赖；部分实验脚本还依赖 OpenCV、TensorFlow 或 Paramiko。音频处理需要 FFmpeg，异步任务需要 Redis。
+Research prototype · UMAP Adjunct ’25 · [Read the paper](https://doi.org/10.1145/3708319.3733691)
 
-主流程默认使用本地 HTTPS，后端证书路径为 `project_env/ssl/server.crt` 和 `project_env/ssl/server.key`，仅使用本地生成、受信任的开发证书，私钥不要提交。前端运行端口需要与后端区分：
 
-```sh
-cd project_env
-python app.py
-```
 
-另开终端，在仓库根目录先安装共用依赖：
+[My role](#my-role) · [Idea](#the-idea) · [Walkthrough](#how-the-idea-is-built) · [Findings](#study-and-findings) · [Architecture](#architecture) · [Notes](#prototype-and-showcase-notes) · [Setup](docs/DEVELOPMENT.md)
 
-```sh
-npm ci
-cd my_vue_app
-npm ci
-npm run serve -- --port 8081
-```
+## My role
 
-前端当前通过 `https://127.0.0.1:8080` 调用后端。此版本面向本地实验；尚未完成面向公网运行所需的认证、用户数据隔离与生产部署加固。
+- **Research and system design:** Defined the research questions and designed the image-and-voice reminiscence support system.
+- **Implementation:** Built the Vue frontend and Flask backend, integrating photo analysis, speech processing, conversation and image generation.
+- **User study:** Conducted participant experiments and interviews.
+- **Publication:** Wrote the research paper as first author.
 
-## 公开前检查
+## The idea
 
-```sh
-python3 scripts/check_public.py
-```
+Three design choices give the idea its form:
 
-检查 Git 暂存区（没有暂存改动时检查当前索引）中的敏感文件和常见密钥格式。该检查不能代替服务后台撤销旧密钥，也不能保证识别所有形式的隐私信息。
+- **Start with speech.** A photograph and the person's spoken words provide context for both questions and images. Voice input lets the interaction build on conversation, with a caregiver available to help operate the interface.
+- **Let details accumulate.** A person may share a scene in fragments. The system can incorporate later details into new image prompts, allowing the visual scene to develop across several turns.
+- **Make visual style a choice.** Black-and-white, sepia and full-colour options let the person and caregiver choose a tone for the scene. The interface's era labels describe style presets; cultural and historical fit remain separate questions for the research.
 
-公开版本使用全新的提交历史，不包含原项目的旧提交与标签。原项目里出现过的凭据应视为已泄露，必须在各服务后台撤销、重新生成，再更新本地 `.env`。
+The design asks what makes a generated scene meaningful to the individual seeing it. That question becomes especially important when a person finds it difficult to explain what an image gets wrong.
+
+## How the idea is built
+
+The screenshots follow one fictional story about family walks, cherry blossoms and a picnic by a river. All images are AI-created illustrations, and no participant material is shown.
+
+### 01 · A photograph with its own recordings
+
+Each selected photo can hold its own voice recordings. Image analysis of the photo and speech processing of the recordings give the conversation its starting context.
+
+![Photo selection and recording controls in the Japanese interface, using a black-and-white riverside illustration.](docs/screenshots/01-riverside-photo.png)
+
+### 02 · Choosing how the scene looks
+
+The selected style shapes later images. Here, a black-and-white riverside picture leads into a full-colour scene, keeping the setting connected to the conversation.
+
+![The three existing visual style choices: black and white, sepia and colour.](docs/screenshots/02-colour-style.png)
+
+### 03 · A conversation that produces pictures
+
+Follow-up questions and image prompts draw on the details shared so far. When new details call for a different scene, the image can be updated. Generation can be paused so that a picture stays in place. Earlier images can be revisited, speech can be played back, and the transcript can be shown or hidden.
+
+![Conversation interface with an illustrative spring landscape and fictional Japanese dialogue about walking with family.](docs/screenshots/03-riverside-conversation.png)
+
+### 04 · Memory card
+
+Images and transcripts of the person’s speech, with punctuation and extraneous symbols tidied by GPT-4o, are exported as a printable PDF. The text is processed rather than a verbatim transcript. The session leaves behind an artefact that can start another conversation.
+
+<img src="docs/screenshots/04-riverside-memory-card.png" alt="A rendered A4 PDF page with the illustrative landscape and fictional Japanese memory captions." width="520">
+
+## Study and findings
+
+**[The Kimono Era Has Long Passed: Generative AI-Assisted Reminiscence Therapy for Individuals with Late-Stage Dementia](https://doi.org/10.1145/3708319.3733691)**
+
+Liuru Nan, Panote Siriaraya, Wan Jou She, Noriaki Kuwahara. *UMAP Adjunct ’25*, 2025, pp. 114–119.
+
+[ACM Digital Library](https://dl.acm.org/doi/10.1145/3708319.3733691) · [Abstract (ACM SIGWEB)](https://www.sigweb.org/toc/umap25b.html)
+
+The study involved four pairs of participants: people aged 90 and over with late-stage dementia, each accompanied by a caregiver. The study version used Azure Computer Vision for photo analysis, Azure Cognitive Services to convert voice input into generative prompts, and GPT-4o and Stable Diffusion for conversation and image generation.
+
+From caregiver interviews:
+
+- **Cultural misrepresentation was problematic.** Generated scenes did not always fit the cultural context they were meant to evoke.
+- **Generated images were not always legible.** Participants could struggle to infer meaning from them.
+- **Iterative generation deserves further investigation.** The authors suggest that building up images step by step may better accommodate difficulty expressing a scene fully.
+
+These are exploratory, interview-based observations from a small study. They do not establish therapeutic efficacy.
+
+## Open design questions
+
+The findings suggest questions for further design work:
+
+- How can a person’s cultural and generational context guide image generation?
+- When is a simpler, more legible image more useful than a detailed one?
+- Who should set the pace of regeneration, and how could a caregiver signal that a picture is “close enough”?
+
+Cultural appropriateness, image clarity and the pace of generation remain open design challenges.
+
+## Architecture
+
+Photo analysis and speech transcription supply context to the conversational model. Shared details and the chosen style inform image prompts; Socket.IO carries conversation and image updates back to the client. Captions and PDF export preserve a trace of the session.
+
+| Layer | Implementation |
+| --- | --- |
+| Client | Vue 3, Element Plus, browser recording APIs |
+| Server | Flask, Socket.IO for real-time conversation and image updates |
+| AI services | Image analysis, speech processing, LLM conversation, image generation (OpenAI and Azure integrations, configured via environment) |
+| Export | Captioned images to printable PDF (Pillow, ReportLab) |
+
+## Prototype and showcase notes
+
+The published study used **Stable Diffusion** for image generation. The public version's model choices are determined by the code: `project_env/ImageGenerate.py` currently specifies `dall-e-3`, and `project_env/ConnectOpenAI.py` specifies `gpt-4o`. `ConnectSDAPI.py` remains an alternative image service integration. These are separate from the study's model configuration.
+
+This public version is intended for research exploration and local development. Its external services require configuration, and its behaviour may differ from the study version. Clinical effectiveness has not been established by the exploratory study.
+
+The screenshots use illustrative images and fictional dialogue prepared locally. No participant photos, voices or personal stories are included, and live AI services were not invoked for the captures. See the [screenshot notes](docs/SCREENSHOTS.md) for details.
+
+## Run locally
+
+Environment variables, setup and public-file checks are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). Secrets, uploads, recordings and logs are kept out of the repository.

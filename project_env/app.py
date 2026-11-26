@@ -182,6 +182,8 @@ def upload_file():
     image_files = request.files.getlist('images')
     audio_files = request.files.getlist('audios')
     style = request.form.get('style')
+    chat_start = len(ConnectOpenAI.chat_history_user)
+    recording_result = ""
 
     print("image_files: ", image_files)
     print("audio_files: ", audio_files)
@@ -244,6 +246,7 @@ def upload_file():
         'message': 'Files uploaded and processed successfully',
         'recording_result': recording_result,
         'optimized_prompt': optimized_prompt,
+        'chat_start': chat_start,
         'system_message' : system_message,
     })
 
@@ -434,6 +437,7 @@ def test_disconnect():
 def handle_user_chat_message(data):
     text = data['text']
     style = data['style']
+    chat_start = len(ConnectOpenAI.chat_history_user)
     
     print("Speech this time：",text)
     
@@ -448,7 +452,10 @@ def handle_user_chat_message(data):
     # print("openai问的问题", message_from_openai)
     
     print("###本次流程结束！")
-    emit('chat_result', {'text': message_from_openai, 'flag': flag, 'optimized_prompt':optimized_prompt})
+    improved_text = ConnectOpenAI.improveSentences(text)
+    emit('chat_result', {'text': message_from_openai, 'flag': flag,
+                         'optimized_prompt': optimized_prompt,
+                         'improved_text': improved_text, 'chat_start': chat_start})
 
 
 
@@ -463,12 +470,13 @@ def improve_sentences(data):
 @socketio.on('delete_image')
 def delete_image(data):
     try:
-        print("已储存图像：", ConnectOpenAI.image_chat_index)
-        ConnectOpenAI.image_chat_index.pop(int(data['index']))
-        print("已储存图像：", ConnectOpenAI.image_chat_index)
-    except ValueError:
-        print("Error: index could not be converted to an integer.")    
-        
+        # Match the displayed image by filename, even if the gallery order changes.
+        ImageGenerate.discard_image(data['filename'])
+        return {'success': True}
+    except (KeyError, ValueError):
+        return {'success': False, 'error': 'Unknown image'}
+
+
 celery = Celery('tasks', broker='redis://localhost:6379/0')
 
 @celery.task
@@ -483,7 +491,7 @@ def generate_image(data):
     for attempt in range(max_retries):
         print(f"后台正在生成图片... 尝试 {attempt + 1}")
         # result = asyncio.run(ConnectSDAPI.connectSD(prompt))
-        result = ImageGenerate.connectOpenai(prompt)
+        result = ImageGenerate.connectOpenai(prompt, chat_start=data.get('chat_start'))
         print("图片生成结果：", result)
         
         if result :  # 如果生成成功，跳出循环
@@ -500,29 +508,14 @@ def generate_image(data):
 @socketio.on('finish_chat')
 def finish_chat(data=None):
     print("Finish Chat! Make postcards!")
-    # 调用图片和文字数据，合成明信片       
-    image_chat_index = ConnectOpenAI.image_chat_index
-    image_file_names = ConnectSDAPI.image_file_names
-    chat_history_user = ConnectOpenAI.chat_history_user
-    
     generated_files = []
-    
-    n, j = len(image_file_names), 0
-    j = 0
-    for i in range(n):
-        image_path = os.path.join(os.path.dirname(__file__), 'downloadImageFromSDAPI') + os.sep + image_file_names[i]
-        
-        text = []
-        if i < len(image_chat_index):
-            while j <= image_chat_index[i]:
-                if j < len(chat_history_user):  # 确保 j 不超过 chat_history_user 的长度
-                    text.append(chat_history_user[j])
-                j += 1
-        
-        output_file = AddTextToImage.add_text_to_image(image_path, text) # 把图片和文字结合在一起
-        generated_files.append(output_file)
-        
-    print(generate_image)
+    for file_name, text in ImageGenerate.image_captions():
+        image_path = os.path.join(os.path.dirname(__file__), 'downloadImageFromSDAPI', file_name)
+        generated_files.append(AddTextToImage.add_text_to_image(image_path, text))
+
+    if not generated_files:
+        return {'files': [], 'error': 'No generated images to export'}
+
     output_PDF = GeneratePDFwithImage.generate_PDF_with_image(generated_files)
     ## 因为前端已经写了读取一个列表，这里如果只返回一个PDF文件会出错，加一个列表
     output_list = []
@@ -619,8 +612,8 @@ def save_info_to_file():
         "image_prompt_history": ConnectOpenAI.image_prompt_history,
         "background_keywords": ConnectOpenAI.background_keywords,
         "check_relevance": ConnectOpenAI.check_relevance,
-        "image_file_names": ConnectSDAPI.image_file_names,
-        "image_chat_index" : ConnectOpenAI.image_chat_index
+        "image_file_names": ImageGenerate.image_file_names,
+        "image_chat_ranges": ImageGenerate.image_chat_ranges
     }
     
     with open('text_OpenAIRunResults.txt', 'a', encoding='utf-8') as file:
